@@ -1,0 +1,101 @@
+
+<?php
+
+//$base8->debug=true;
+$nombreUsuario=$_SESSION["datos_user"]["personal_usuariosistema"];
+			
+$idProyecto=$_COOKIE['Obra'];
+//$idProyecto=1026;
+	
+$fechaActual=date('Y-m-d');
+$fecha=date('Ym');
+	
+$sql="SELECT COUNT(proyecto_codigo) FROM proyecto WHERE proyecto_profesional = '$nombreUsuario' OR proyecto_supervisor = '$nombreUsuario' OR proyecto_bodeguero = '$nombreUsuario'";
+$UsuarioProy=$base6->GetOne($sql);	
+
+$sql=" SELECT DISTINCT 
+		  (".$prefijo."remuneracion.periodo.periodo_codigo) AS FIELD_1, 
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2))
+		FROM
+		  ".$prefijo."remuneracion.periodo,
+		  GESPRO.proyecto
+		WHERE
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2)) >= CONCAT(SUBSTRING(GESPRO.proyecto.proyecto_inicioobra, 1, 4), '', SUBSTRING(GESPRO.proyecto.proyecto_inicioobra, 6, 2)) AND 
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2)) <= CONCAT(SUBSTRING(GESPRO.proyecto.proyecto_terminoobra, 1, 4), '', SUBSTRING(GESPRO.proyecto.proyecto_terminoobra, 6, 2)) AND
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2))
+  		  <= '$fecha' AND
+		  GESPRO.proyecto.proyecto_codigo = $idProyecto";
+$menu_periodo1 = $base8->Execute($sql);
+                                                                               
+$sql=" SELECT DISTINCT 
+		  (".$prefijo."remuneracion.periodo.periodo_codigo) AS FIELD_1, 
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2))
+		FROM
+		  ".$prefijo."remuneracion.periodo,
+		  GESPRO.proyecto
+		WHERE
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2)) >= CONCAT(SUBSTRING(GESPRO.proyecto.proyecto_inicioobra, 1, 4), '', SUBSTRING(GESPRO.proyecto.proyecto_inicioobra, 6, 2)) AND 
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2)) <= CONCAT(SUBSTRING(GESPRO.proyecto.proyecto_terminoobra, 1, 4), '', SUBSTRING(GESPRO.proyecto.proyecto_terminoobra, 6, 2)) AND
+		  CONCAT(SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 4, 4), '', SUBSTRING(".$prefijo."remuneracion.periodo.periodo_codigo, 1, 2))
+  		  <= '$fecha' AND
+		  GESPRO.proyecto.proyecto_codigo = $idProyecto";
+$menu_periodo2 = $base8->Execute($sql);
+
+
+$contenido.='<fieldset>
+			<legend>Conciliaci�n Mano de Obra</legend>';
+			/*
+if($UsuarioProy == 0){
+$script_body='onload="refrescarTablaObrasInfCopre()"';	
+$contenido.='<table width="100%" border="0" cellpadding="1" cellspacing="1" align="center">
+			<tr height="25">
+				<td width="33%"></td>
+				<td align="center" width="33%">
+				<a href="#" onclick="efectoObra(); return false;">Mostrar Obras</a>
+				<div id="div_obras" style="background:'.$color10.'; display:none;">
+ 				 	<div id="obras"></div>
+ 				</div>	
+				</td>
+				<td width="33%"></td>
+			</tr>
+			</table>';
+}
+*/
+$contenido.='
+			<table width="100%" border="0" cellpadding="1" cellspacing="1" align="center">
+			<tr height="25">
+			  <td align="left" valign="center" >Desde: </td>
+			  <td align="left" valign="center">'.$menu_periodo1->GetMenu('start_date',$tipomovimiento_nombre,true,'','','id="start_date"').'</td>
+  			  <td align="left" valign="center">Hasta:</td>
+			  <td align="left" valign="center">'.$menu_periodo2->GetMenu('end_date',$tipomovimiento_nombre,true,'','','id="end_date"').'</td>
+			  <td align="left" valign="center"> </td>
+			  <td align="left" > <a href="#"><img src="'.IMAGENES_DIR.'xls.png" width="25px" height="25px" border="0" onClick="javascript:xlsConciliacionManoObra()" /></a> </td>
+			</tr>
+  			<tr height="25">
+				
+				<td width="25%" align="left" valign="center">Campo Seleccionado:</td>
+				<td width="25%" align="left" valign="center"><select  name="tipo" id="tipo">
+				<option value="1">COSTO EMPRESA</option>
+				<option value="2">PROV. FINIQUITO</option>
+				<option value="3">AMBOS</option></select></td>
+				<td width="25%" align="left" valign="center"></td>
+				<td align="left" valign="center"></td>
+			  	<td align="left" valign="center"></td>
+			</tr>
+			<tr height="25">
+				<td align="center" valign="center" colspan="6"><input type="button" id="buscar" class="boton" value="Buscar" onclick="refrescarTablaConciliacionManoObra(1)"/>
+												 			   </td>
+			</tr>
+			</table>
+			<table width="100%" border="0" cellpadding="1" cellspacing="1" align="center">
+			<tr height="25">
+				<td width="100%" align="center"><div id="detalle" class="div_ajax"></div><a href="#" onClick="javascript:xlsConciliacionManoObraTest()">.</a></td>
+			</tr>
+			</table>
+			</fieldset>
+			';
+			
+		
+   
+
+?>
